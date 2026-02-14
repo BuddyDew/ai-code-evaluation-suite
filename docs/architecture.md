@@ -1,0 +1,40 @@
+# Architecture
+
+## System overview
+
+AI Code Evaluation Suite is a deliberately small monorepo with one trusted
+service, one untrusted execution boundary, and one browser client.
+
+```mermaid
+flowchart LR
+    U["Developer in dashboard"] -->|"Select task / submit source"| D["Next.js dashboard"]
+    D -->|"Typed HTTP request"| A["FastAPI evaluator"]
+    A --> T["Version-controlled task catalog"]
+    A --> S["Static source checks + scoring"]
+    A -->|"Disposable job"| R["Python 3.12 runner container"]
+    R -->|"JSON test outcome"| A
+    A -->|"Public report; hidden counts only"| D
+```
+
+## Repository boundaries
+
+| Area | Responsibility |
+| --- | --- |
+| `apps/dashboard` | Task discovery, source editing, request states, and report rendering |
+| `services/evaluator` | API contracts, task loading, runner orchestration, scoring, and sanitized errors |
+| `packages/shared-types` | Browser-side TypeScript representations of the public API |
+| `benchmarks/python` | Task metadata, visible/hidden case definitions, and separate reference solutions |
+| `docker/runner` | Minimal Python runtime for untrusted submissions |
+| `docs` | Decisions, limitations, roadmap, and developer guidance |
+
+## Evaluation sequence
+
+```mermaid
+sequenceDiagram
+    participant UI as Dashboard
+    participant API as Evaluator API
+    participant Docker as Docker daemon
+    participant Job as Disposable runner
+
+    UI->>API: POST task_id + source_code
+    API->>API: Load task and parse source AST
