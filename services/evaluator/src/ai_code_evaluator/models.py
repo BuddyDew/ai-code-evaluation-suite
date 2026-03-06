@@ -137,3 +137,38 @@ class ErrorDetail(BaseModel):
 class ErrorResponse(BaseModel):
     error: ErrorDetail
 
+
+class SourceAnalysis(BaseModel):
+    syntax_valid: bool
+    function_exists: bool
+    prohibited_behavior_absent: bool
+    syntax_message: str | None = None
+    prohibited_imports: list[str] = Field(default_factory=list)
+
+
+class ExecutionTestResult(BaseModel):
+    id: str
+    status: Literal["passed", "failed", "error"]
+    runtime_ms: int
+    message: str | None = None
+
+
+class ExecutionOutcome(BaseModel):
+    imported: bool
+    function_exists: bool
+    timed_out: bool = False
+    runtime_ms: int
+    stdout: str = ""
+    stderr: str = ""
+    tests: list[ExecutionTestResult] = Field(default_factory=list)
+    fatal_code: str | None = None
+    fatal_message: str | None = None
+
+
+class ScoreSignals(BaseModel):
+    syntax_valid: bool
+    module_imported: bool
+    function_exists: bool
+    prohibited_behavior_absent: bool
+    within_time_limit: bool
+    no_runtime_error: bool
