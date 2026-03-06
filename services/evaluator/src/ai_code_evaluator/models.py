@@ -50,3 +50,90 @@ class TaskDefinition(BaseModel):
     def hidden_tests(self) -> list[TestCase]:
         return [test for test in self.tests if test.visibility == "hidden"]
 
+
+class PublicTestCase(BaseModel):
+    id: str
+    name: str
+    input: dict[str, Any]
+    expected: Any = None
+    expected_exception: str | None = None
+
+
+class TaskSummary(BaseModel):
+    id: str
+    title: str
+    summary: str
+    difficulty: str
+    category: str
+    visible_test_count: int
+    hidden_test_count: int
+
+
+class PublicTask(TaskSummary):
+    instructions: str
+    function_name: str
+    signature: str
+    starter_code: str
+    time_limit_seconds: float
+    memory_limit_mb: int
+    examples: list[Example]
+    visible_tests: list[PublicTestCase]
+
+
+class EvaluationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    task_id: str = Field(min_length=1, max_length=100)
+    source_code: str = Field(min_length=1, max_length=50_000)
+
+
+class TestResult(BaseModel):
+    id: str
+    name: str
+    status: Literal["passed", "failed", "error"]
+    runtime_ms: int = Field(ge=0)
+    message: str | None = None
+
+
+class HiddenTestSummary(BaseModel):
+    passed: int = Field(ge=0)
+    failed: int = Field(ge=0)
+    total: int = Field(ge=0)
+
+
+class ScoreBreakdown(BaseModel):
+    correctness: int = Field(ge=0, le=80)
+    instruction_adherence: int = Field(ge=0, le=10)
+    code_quality: int = Field(ge=0, le=10)
+
+
+class FeedbackItem(BaseModel):
+    code: str
+    message: str
+    severity: Literal["info", "warning", "error"]
+
+
+class EvaluationReport(BaseModel):
+    evaluation_id: str
+    task_id: str
+    status: Literal["completed"]
+    score: int = Field(ge=0, le=100)
+    score_breakdown: ScoreBreakdown
+    passed: bool
+    summary: str
+    visible_tests: list[TestResult]
+    hidden_test_summary: HiddenTestSummary
+    runtime_ms: int = Field(ge=0)
+    stdout: str
+    stderr: str
+    feedback: list[FeedbackItem]
+
+
+class ErrorDetail(BaseModel):
+    code: str
+    message: str
+
+
+class ErrorResponse(BaseModel):
+    error: ErrorDetail
+
