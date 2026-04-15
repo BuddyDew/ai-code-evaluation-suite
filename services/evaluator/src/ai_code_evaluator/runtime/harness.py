@@ -29,3 +29,26 @@ def _load_module(path: Path) -> ModuleType:
     spec.loader.exec_module(module)
     return module
 
+
+def _same(actual: Any, expected: Any) -> bool:
+    if isinstance(actual, float) and isinstance(expected, (int, float)):
+        return math.isclose(actual, float(expected), rel_tol=1e-9, abs_tol=1e-9)
+    return actual == expected
+
+
+def _direct(function: Callable[..., Any], case: dict[str, Any]) -> tuple[bool, str | None]:
+    details = case["input"]
+    expected_exception = case.get("expected_exception")
+    try:
+        actual = function(*details.get("args", []), **details.get("kwargs", {}))
+    except Exception as exc:
+        if expected_exception == type(exc).__name__:
+            return True, None
+        return False, f"Raised {type(exc).__name__}: {str(exc)[:240]}"
+
+    if expected_exception:
+        return False, f"Expected {expected_exception}, but no exception was raised."
+    if _same(actual, case.get("expected")):
+        return True, None
+    return False, f"Expected {case.get('expected')!r}, received {actual!r}."
+
