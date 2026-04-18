@@ -52,3 +52,44 @@ def _direct(function: Callable[..., Any], case: dict[str, Any]) -> tuple[bool, s
         return True, None
     return False, f"Expected {case.get('expected')!r}, received {actual!r}."
 
+
+def _retry(function: Callable[..., Any], case: dict[str, Any]) -> tuple[bool, str | None]:
+    details = case["input"]
+    calls = 0
+    delays: list[float] = []
+
+    def operation() -> Any:
+        nonlocal calls
+        calls += 1
+        if calls <= details["failures_before_success"]:
+            raise ValueError("temporary failure")
+        return details.get("result")
+
+    def sleeper(delay: float) -> None:
+        delays.append(delay)
+
+    expected_exception = case.get("expected_exception")
+    try:
+        actual = function(
+            operation,
+            max_attempts=details["max_attempts"],
+            base_delay=details["base_delay"],
+            max_delay=details["max_delay"],
+            sleep=sleeper,
+        )
+    except Exception as exc:
+        if expected_exception != type(exc).__name__:
+            return False, f"Raised {type(exc).__name__}: {str(exc)[:240]}"
+        actual = None
+    else:
+        if expected_exception:
+            return False, f"Expected {expected_exception}, but no exception was raised."
+
+    if calls != details["expected_calls"]:
+        return False, f"Expected {details['expected_calls']} calls, observed {calls}."
+    if delays != details["expected_delays"]:
+        return False, f"Expected delays {details['expected_delays']!r}, received {delays!r}."
+    if not expected_exception and not _same(actual, case.get("expected")):
+        return False, f"Expected {case.get('expected')!r}, received {actual!r}."
+    return True, None
+
