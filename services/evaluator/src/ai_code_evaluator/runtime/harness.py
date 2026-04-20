@@ -93,3 +93,40 @@ def _retry(function: Callable[..., Any], case: dict[str, Any]) -> tuple[bool, st
         return False, f"Expected {case.get('expected')!r}, received {actual!r}."
     return True, None
 
+
+def _pagination(function: Callable[..., Any], case: dict[str, Any]) -> tuple[bool, str | None]:
+    details = case["input"]
+    requested: list[str | None] = []
+    pages = details["pages"]
+
+    def fetch_page(cursor: str | None) -> dict[str, Any]:
+        requested.append(cursor)
+        key = "__start__" if cursor is None else cursor
+        if key not in pages:
+            raise LookupError(f"Unexpected cursor: {cursor}")
+        return pages[key]
+
+    expected_exception = case.get("expected_exception")
+    try:
+        actual = function(
+            fetch_page,
+            start_cursor=details.get("start_cursor"),
+            max_pages=details.get("max_pages", 100),
+        )
+    except Exception as exc:
+        if expected_exception != type(exc).__name__:
+            return False, f"Raised {type(exc).__name__}: {str(exc)[:240]}"
+        actual = None
+    else:
+        if expected_exception:
+            return False, f"Expected {expected_exception}, but no exception was raised."
+
+    if requested != details["expected_cursors"]:
+        return (
+            False,
+            f"Expected cursor requests {details['expected_cursors']!r}, got {requested!r}.",
+        )
+    if not expected_exception and not _same(actual, case.get("expected")):
+        return False, f"Expected {case.get('expected')!r}, received {actual!r}."
+    return True, None
+
