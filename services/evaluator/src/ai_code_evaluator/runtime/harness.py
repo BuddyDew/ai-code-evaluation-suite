@@ -130,3 +130,90 @@ def _pagination(function: Callable[..., Any], case: dict[str, Any]) -> tuple[boo
         return False, f"Expected {case.get('expected')!r}, received {actual!r}."
     return True, None
 
+
+CASE_RUNNERS: dict[str, Callable[[Callable[..., Any], dict[str, Any]], tuple[bool, str | None]]] = {
+    "direct": _direct,
+    "retry": _retry,
+    "pagination": _pagination,
+}
+
+
+def evaluate(job: dict[str, Any], submission_path: Path) -> dict[str, Any]:
+    started = time.perf_counter()
+    stdout_buffer = io.StringIO()
+    stderr_buffer = io.StringIO()
+    response: dict[str, Any] = {
+        "imported": False,
+        "function_exists": False,
+        "runtime_ms": 0,
+        "stdout": "",
+        "stderr": "",
+        "tests": [],
+    }
+
+    with contextlib.redirect_stdout(stdout_buffer), contextlib.redirect_stderr(stderr_buffer):
+        try:
+            module = _load_module(submission_path)
+        except Exception as exc:
+            response["fatal_code"] = "import_error"
+            response["fatal_message"] = f"Import failed with {type(exc).__name__}: {str(exc)[:240]}"
+        else:
+            response["imported"] = True
+            function = getattr(module, job["function_name"], None)
+            if not callable(function):
+                response["fatal_code"] = "missing_function"
+                response["fatal_message"] = (
+                    f"Required function '{job['function_name']}' was not callable after import."
+                )
+            else:
+                response["function_exists"] = True
+                for case in job["tests"]:
+                    test_started = time.perf_counter()
+                    try:
+                        passed, message = CASE_RUNNERS[case["mode"]](function, case)
+                    except Exception as exc:
+                        passed = False
+                        message = f"Test harness observed {type(exc).__name__}: {str(exc)[:240]}"
+                        status = "error"
+                    else:
+                        status = "passed" if passed else "failed"
+                    response["tests"].append(
+                        {
+                            "id": case["id"],
+                            "status": status,
+                            "runtime_ms": round((time.perf_counter() - test_started) * 1000),
+                            "message": message,
+                        }
+                    )
+
+    response["runtime_ms"] = round((time.perf_counter() - started) * 1000)
+    response["stdout"] = stdout_buffer.getvalue()[-OUTPUT_LIMIT:]
+    response["stderr"] = stderr_buffer.getvalue()[-OUTPUT_LIMIT:]
+    return response
+
+
+def main() -> int:
+    if len(sys.argv) != 3:
+        return 2
+    job_path = Path(sys.argv[1])
+    submission_path = Path(sys.argv[2])
+    try:
+        job = json.loads(job_path.read_text(encoding="utf-8"))
+        result = evaluate(job, submission_path)
+        print(json.dumps(result, separators=(",", ":"), ensure_ascii=False))
+    except Exception as exc:
+        print(
+            json.dumps(
+                {
+                    "protocol_error": type(exc).__name__,
+                    "message": str(exc)[:240],
+                },
+                separators=(",", ":"),
+            )
+        )
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
