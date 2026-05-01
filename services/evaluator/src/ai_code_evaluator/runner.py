@@ -148,3 +148,62 @@ class DockerRunner:
                 "/workspace/submission.py",
             ]
 
+            try:
+                result = subprocess.run(
+                    command,
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout_seconds,
+                    check=False,
+                    creationflags=_subprocess_flags(),
+                )
+            except subprocess.TimeoutExpired:
+                self._cleanup(container_name)
+                return ExecutionOutcome(
+                    imported=True,
+                    function_exists=True,
+                    timed_out=True,
+                    runtime_ms=round(task.time_limit_seconds * 1000),
+                    fatal_code="timeout",
+                    fatal_message=(
+                        f"Execution exceeded the {task.time_limit_seconds:g} second time limit."
+                    ),
+                )
+            finally:
+                self._cleanup(container_name)
+
+        if result.returncode != 0 and not result.stdout.strip():
+            logger.error(
+                "Runner container exited with code %s: %s",
+                result.returncode,
+                self._sanitized_diagnostic(result.stderr),
+            )
+            raise RunnerProtocolError
+        try:
+            payload = json.loads(result.stdout)
+            if "protocol_error" in payload:
+                raise RunnerProtocolError
+            return ExecutionOutcome.model_validate(payload)
+        except (json.JSONDecodeError, ValueError) as exc:
+            logger.error(
+                "Runner returned invalid JSON: %s",
+                self._sanitized_diagnostic(result.stderr),
+            )
+            raise RunnerProtocolError from exc
+
+    def _sanitized_diagnostic(self, value: str) -> str:
+        sanitized = value[-1000:]
+        for path in (self.job_root, self.docker_job_root):
+            sanitized = sanitized.replace(str(path), "<job-root>")
+        return sanitized.strip() or "no diagnostic output"
+
+    def _cleanup(self, container_name: str) -> None:
+        with contextlib.suppress(OSError, subprocess.TimeoutExpired):
+            subprocess.run(
+                [self.docker_binary, "rm", "--force", container_name],
+                capture_output=True,
+                text=True,
+                timeout=5,
+                check=False,
+                creationflags=_subprocess_flags(),
+            )
