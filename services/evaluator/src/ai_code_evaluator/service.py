@@ -139,3 +139,63 @@ class EvaluationService:
             fatal_code=code,
             fatal_message=message,
         )
+
+    @staticmethod
+    def _feedback(
+        *,
+        task: TaskDefinition,
+        outcome: ExecutionOutcome,
+        prohibited_imports: list[str],
+        visible_results: list[TestResult],
+        hidden_failed: int,
+    ) -> list[FeedbackItem]:
+        feedback: list[FeedbackItem] = []
+        if outcome.fatal_code:
+            feedback.append(
+                FeedbackItem(
+                    code=outcome.fatal_code,
+                    message=outcome.fatal_message or "Execution did not complete.",
+                    severity="error",
+                )
+            )
+        if prohibited_imports:
+            feedback.append(
+                FeedbackItem(
+                    code="prohibited_import",
+                    message=(
+                        "Remove imports that are outside this task's contract: "
+                        + ", ".join(prohibited_imports)
+                        + "."
+                    ),
+                    severity="warning",
+                )
+            )
+        failed_visible = [result.name for result in visible_results if result.status != "passed"]
+        if failed_visible and not outcome.fatal_code:
+            feedback.append(
+                FeedbackItem(
+                    code="visible_test_failures",
+                    message="Review the failing visible cases: " + ", ".join(failed_visible) + ".",
+                    severity="warning",
+                )
+            )
+        if hidden_failed and not outcome.fatal_code:
+            feedback.append(
+                FeedbackItem(
+                    code="hidden_test_failures",
+                    message=(
+                        f"{hidden_failed} hidden case(s) failed. Re-check edge cases in the "
+                        f"{task.title} contract."
+                    ),
+                    severity="warning",
+                )
+            )
+        if not feedback:
+            feedback.append(
+                FeedbackItem(
+                    code="all_tests_passed",
+                    message="The submission satisfies every visible and hidden case.",
+                    severity="info",
+                )
+            )
+        return feedback
