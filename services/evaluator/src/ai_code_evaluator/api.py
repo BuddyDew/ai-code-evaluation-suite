@@ -83,6 +83,14 @@ def create_app(
             "runner": "available" if runner.available() else "unavailable",
         }
 
+    @app.get("/api/tasks", response_model=list[TaskSummary])
+    def list_tasks(request: Request) -> list[TaskSummary]:
+        return request.app.state.task_loader.list_public()
+
+    @app.get("/api/tasks/{task_id}", response_model=PublicTask)
+    def get_task(task_id: str, request: Request) -> PublicTask:
+        return request.app.state.task_loader.get_public(task_id)
+
     return app
 
 
