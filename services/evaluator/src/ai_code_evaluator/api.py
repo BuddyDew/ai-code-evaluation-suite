@@ -91,6 +91,11 @@ def create_app(
     def get_task(task_id: str, request: Request) -> PublicTask:
         return request.app.state.task_loader.get_public(task_id)
 
+    @app.post("/api/evaluations", response_model=EvaluationReport)
+    def evaluate_submission(submission: EvaluationRequest, request: Request) -> EvaluationReport:
+        task = request.app.state.task_loader.get(submission.task_id)
+        return request.app.state.evaluation_service.evaluate(task, submission.source_code)
+
     return app
 
 
