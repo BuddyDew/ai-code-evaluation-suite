@@ -192,11 +192,15 @@ export function EvaluationWorkspace() {
   }, [selectTask]);
 return (
     <section className="workspace-shell" aria-label="Evaluation workspace">
-      {tasks.map((task) => (
-        <button type="button" key={task.id} onClick={() => void selectTask(task.id)}>
-          {task.title}
-        </button>
-      ))}
+      {selectedTask ? (
+        <article>
+          <h2>{selectedTask.title}</h2>
+          <code>{selectedTask.signature}</code>
+          {selectedTask.visible_tests.map((test) => (
+            <pre key={test.id}>{formatInput(test.input)}</pre>
+          ))}
+        </article>
+      ) : null}
     </section>
   );
 }
