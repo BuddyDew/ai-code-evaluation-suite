@@ -139,5 +139,64 @@ function EvaluationReportView({ report }: { report: EvaluationReport }) {
 }
 
 export function EvaluationWorkspace() {
-  return <section className="workspace-shell" aria-label="Evaluation workspace" />;
+  const [tasks, setTasks] = useState<TaskSummary[]>([]);
+  const [selectedTask, setSelectedTask] = useState<PublicTask | null>(null);
+  const [sourceCode, setSourceCode] = useState("");
+  const [report, setReport] = useState<EvaluationReport | null>(null);
+  const [loadState, setLoadState] = useState<LoadState>("loading");
+  const [taskLoading, setTaskLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const selectTask = useCallback(async (taskId: string) => {
+    setTaskLoading(true);
+    setError(null);
+    setReport(null);
+    try {
+      const task = await getTask(taskId);
+      setSelectedTask(task);
+      setSourceCode(task.starter_code);
+    } catch (caught) {
+      setError(
+        caught instanceof EvaluatorApiError ? caught.message : "The task could not be loaded.",
+      );
+    } finally {
+      setTaskLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        const availableTasks = await listTasks();
+        if (!active) return;
+        setTasks(availableTasks);
+        setLoadState("ready");
+        const firstTask = availableTasks[0];
+        if (firstTask) await selectTask(firstTask.id);
+      } catch (caught) {
+        if (!active) return;
+        setLoadState("error");
+        setError(
+          caught instanceof EvaluatorApiError
+            ? caught.message
+            : "The evaluator service could not be reached.",
+        );
+      }
+    }
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [selectTask]);
+return (
+    <section className="workspace-shell" aria-label="Evaluation workspace">
+      {tasks.map((task) => (
+        <button type="button" key={task.id} onClick={() => void selectTask(task.id)}>
+          {task.title}
+        </button>
+      ))}
+    </section>
+  );
 }
