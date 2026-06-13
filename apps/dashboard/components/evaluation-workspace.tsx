@@ -192,15 +192,11 @@ export function EvaluationWorkspace() {
   }, [selectTask]);
 return (
     <section className="workspace-shell" aria-label="Evaluation workspace">
-      {selectedTask ? (
-        <article>
-          <h2>{selectedTask.title}</h2>
-          <code>{selectedTask.signature}</code>
-          {selectedTask.visible_tests.map((test) => (
-            <pre key={test.id}>{formatInput(test.input)}</pre>
-          ))}
-        </article>
-      ) : null}
+      <textarea
+        value={sourceCode}
+        onChange={(event) => setSourceCode(event.target.value)}
+        disabled={taskLoading}
+      />
     </section>
   );
 }
