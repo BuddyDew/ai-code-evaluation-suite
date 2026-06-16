@@ -210,10 +210,7 @@ export function EvaluationWorkspace() {
   }
 return (
     <section className="workspace-shell" aria-label="Evaluation workspace">
-      <textarea value={sourceCode} onChange={(event) => setSourceCode(event.target.value)} />
-      <button type="button" onClick={() => void submit()} disabled={submitting}>
-        Run evaluation
-      </button>
+      {report ? <EvaluationReportView report={report} /> : <EmptyReport />}
     </section>
   );
 }
