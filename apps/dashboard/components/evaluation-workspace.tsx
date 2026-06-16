@@ -190,13 +190,30 @@ export function EvaluationWorkspace() {
       active = false;
     };
   }, [selectTask]);
+
+  async function submit() {
+    if (!selectedTask || !sourceCode.trim()) return;
+    setSubmitting(true);
+    setError(null);
+    setReport(null);
+    try {
+      setReport(await evaluate(selectedTask.id, sourceCode));
+    } catch (caught) {
+      setError(
+        caught instanceof EvaluatorApiError
+          ? caught.message
+          : "The evaluation could not be completed.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
 return (
     <section className="workspace-shell" aria-label="Evaluation workspace">
-      <textarea
-        value={sourceCode}
-        onChange={(event) => setSourceCode(event.target.value)}
-        disabled={taskLoading}
-      />
+      <textarea value={sourceCode} onChange={(event) => setSourceCode(event.target.value)} />
+      <button type="button" onClick={() => void submit()} disabled={submitting}>
+        Run evaluation
+      </button>
     </section>
   );
 }
