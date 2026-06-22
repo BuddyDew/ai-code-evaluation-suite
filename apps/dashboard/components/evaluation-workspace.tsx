@@ -18,7 +18,7 @@ function ResultRow({ result }: { result: TestResult }) {
   return (
     <li className="test-result">
       <span className={`test-icon test-icon--${result.status}`} aria-hidden="true">
-        {result.status === "passed" ? "�" : "x"}
+        {result.status === "passed" ? "✓" : "×"}
       </span>
       <div>
         <div className="test-result__heading">
@@ -36,7 +36,7 @@ function EmptyReport() {
     <section className="report report--empty" aria-label="Evaluation report">
       <span className="report-index">03 / Report</span>
       <div className="empty-mark" aria-hidden="true">
-        
+        →
       </div>
       <h2>Evidence lands here.</h2>
       <p>
@@ -126,11 +126,11 @@ function EvaluationReportView({ report }: { report: EvaluationReport }) {
         <div className="report-section output-grid">
           <div>
             <h3>stdout</h3>
-            <pre>{report.stdout || "-"}</pre>
+            <pre>{report.stdout || "—"}</pre>
           </div>
           <div>
             <h3>stderr</h3>
-            <pre>{report.stderr || "-"}</pre>
+            <pre>{report.stderr || "—"}</pre>
           </div>
         </div>
       ) : null}
@@ -208,9 +208,154 @@ export function EvaluationWorkspace() {
       setSubmitting(false);
     }
   }
-return (
-    <section className="workspace-shell" aria-label="Evaluation workspace">
-      {report ? <EvaluationReportView report={report} /> : <EmptyReport />}
+
+  return (
+    <section id="workspace" className="workspace-shell" aria-label="Evaluation workspace">
+      {error ? (
+        <div className="service-error" role="alert">
+          <strong>Evaluator notice</strong>
+          <span>{error}</span>
+        </div>
+      ) : null}
+
+      <div className="workspace-grid">
+        <aside className="task-rail" aria-label="Coding tasks">
+          <span className="section-index">01 / Tasks</span>
+          <div className="task-rail__heading">
+            <h2>Challenge set</h2>
+            <span>{tasks.length || "—"} tasks</span>
+          </div>
+          {loadState === "loading" ? <p className="muted">Loading the benchmark catalog…</p> : null}
+          {loadState === "error" ? (
+            <button type="button" className="quiet-button" onClick={() => window.location.reload()}>
+              Retry connection
+            </button>
+          ) : null}
+          <ol className="task-list">
+            {tasks.map((task, index) => (
+              <li key={task.id}>
+                <button
+                  type="button"
+                  className={selectedTask?.id === task.id ? "is-active" : ""}
+                  onClick={() => void selectTask(task.id)}
+                  aria-pressed={selectedTask?.id === task.id}
+                >
+                  <span className="task-number">{String(index + 1).padStart(2, "0")}</span>
+                  <span>
+                    <strong>{task.title}</strong>
+                    <small>
+                      {difficultyLabel(task.difficulty)} · {task.category}
+                    </small>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </aside>
+
+        <div className="challenge">
+          <span className="section-index">02 / Submission</span>
+          {selectedTask ? (
+            <>
+              <div className="challenge-header">
+                <div>
+                  <div className="tag-row">
+                    <span>{selectedTask.category}</span>
+                    <span>{difficultyLabel(selectedTask.difficulty)}</span>
+                  </div>
+                  <h2>{selectedTask.title}</h2>
+                  <p>{selectedTask.summary}</p>
+                </div>
+                <dl className="limits">
+                  <div>
+                    <dt>Time</dt>
+                    <dd>{selectedTask.time_limit_seconds}s</dd>
+                  </div>
+                  <div>
+                    <dt>Memory</dt>
+                    <dd>{selectedTask.memory_limit_mb}MB</dd>
+                  </div>
+                  <div>
+                    <dt>Hidden</dt>
+                    <dd>{selectedTask.hidden_test_count}</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div className="brief">
+                <h3>Contract</h3>
+                <code>{selectedTask.signature}</code>
+                <p>{selectedTask.instructions}</p>
+              </div>
+
+              <details className="visible-cases">
+                <summary>
+                  Visible cases <span>{selectedTask.visible_test_count}</span>
+                </summary>
+                <div className="case-grid">
+                  {selectedTask.visible_tests.map((test) => (
+                    <article key={test.id}>
+                      <strong>{test.name}</strong>
+                      <pre>{formatInput(test.input)}</pre>
+                      <p>
+                        Expected:{" "}
+                        <code>{test.expected_exception ?? JSON.stringify(test.expected)}</code>
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              </details>
+
+              <div className="editor-shell" aria-busy={taskLoading || submitting}>
+                <div className="editor-bar">
+                  <span>
+                    <i aria-hidden="true" />
+                    submission.py
+                  </span>
+                  <button
+                    type="button"
+                    className="reset-button"
+                    onClick={() => setSourceCode(selectedTask.starter_code)}
+                    disabled={submitting}
+                  >
+                    Reset example
+                  </button>
+                </div>
+                <label className="sr-only" htmlFor="source-code">
+                  Python source code
+                </label>
+                <textarea
+                  id="source-code"
+                  value={sourceCode}
+                  onChange={(event) => setSourceCode(event.target.value)}
+                  spellCheck={false}
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  disabled={taskLoading || submitting}
+                />
+                <div className="editor-actions">
+                  <span>Python 3.12 · Docker isolated</span>
+                  <button
+                    type="button"
+                    className="run-button"
+                    onClick={() => void submit()}
+                    disabled={submitting || taskLoading || !sourceCode.trim()}
+                  >
+                    <span aria-hidden="true">▶</span>
+                    {submitting ? "Evaluating…" : "Run evaluation"}
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="challenge-loading">
+              {loadState === "error" ? "Connect the evaluator to load a task." : "Preparing task…"}
+            </div>
+          )}
+        </div>
+
+        {report ? <EvaluationReportView report={report} /> : <EmptyReport />}
+      </div>
     </section>
   );
 }
