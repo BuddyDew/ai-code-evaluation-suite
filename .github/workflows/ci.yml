@@ -33,3 +33,19 @@ jobs:
       - name: Test
         run: pytest services/evaluator/tests --cov=ai_code_evaluator --cov-report=term-missing
 
+  dashboard:
+    name: Dashboard checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run dashboard:lint
+      - run: npm run dashboard:typecheck
+      - run: npm run dashboard:test
+      - run: npm run dashboard:build
+
