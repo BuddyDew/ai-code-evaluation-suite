@@ -100,14 +100,14 @@ full [architecture and threat-model guide](docs/architecture.md).
 
 ```text
 .
-ÃÄÄ apps/dashboard/            # Next.js App Router UI
-ÃÄÄ services/evaluator/        # FastAPI service and Docker orchestration
-ÃÄÄ packages/shared-types/     # Public API TypeScript types
-ÃÄÄ benchmarks/python/         # Five tasks and reference solutions
-ÃÄÄ docker/runner/             # Minimal untrusted Python image
-ÃÄÄ docs/                      # Architecture, scoring, security, roadmap
-ÃÄÄ .github/workflows/ci.yml
-ÀÄÄ docker-compose.yml
+â”œâ”€â”€ apps/dashboard/            # Next.js App Router UI
+â”œâ”€â”€ services/evaluator/        # FastAPI service and Docker orchestration
+â”œâ”€â”€ packages/shared-types/     # Public API TypeScript types
+â”œâ”€â”€ benchmarks/python/         # Five tasks and reference solutions
+â”œâ”€â”€ docker/runner/             # Minimal untrusted Python image
+â”œâ”€â”€ docs/                      # Architecture, scoring, security, roadmap
+â”œâ”€â”€ .github/workflows/ci.yml
+â””â”€â”€ docker-compose.yml
 ```
 
 ## Requirements
@@ -218,3 +218,36 @@ does not claim that this is a complete code-quality measurement. See
 The runner disables networking, uses a non-root user and read-only mounts, drops
 capabilities, prevents privilege escalation, and applies CPU, memory, PID, and
 wall-clock limits. Those controls make it useful for a local demonstration, not
+safe for hostile public multi-tenant operation. The Docker socket, shared
+kernel, and hidden-test staging model are important residual risks. Read
+[security.md](docs/security.md) before exposing the evaluator.
+
+## API endpoints
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/health` | Service and runner availability |
+| `GET` | `/api/tasks` | Public task catalog |
+| `GET` | `/api/tasks/{task_id}` | Instructions, starter code, and visible cases |
+| `POST` | `/api/evaluations` | Run a submission and return a report |
+
+FastAPI publishes the exact OpenAPI schema at `/openapi.json`.
+
+## Technologies
+
+- Python 3.12, FastAPI, Pydantic, pytest, Ruff, and mypy
+- Docker and Docker Compose
+- Next.js App Router, React, TypeScript, and Tailwind CSS
+- Vitest, Testing Library, Biome, and GitHub Actions
+
+## Roadmap
+
+The current milestone intentionally stops at the evaluator MVP. Planned phases
+cover broken-repository debugging benchmarks, a vendor-neutral iterative coding
+agent, and persistent history/comparison features. See
+[roadmap.md](docs/roadmap.md).
+
+## Contributing and license
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before adding tasks or changing score
+semantics. The project is available under the [MIT License](LICENSE).
