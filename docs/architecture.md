@@ -60,8 +60,9 @@ AST parser; execution occurs only in the child container.
   scenarios. This is smaller and more deterministic than a general test-code
   execution framework.
 - Pydantic response models are the public contract source of truth. FastAPI
-  exports their OpenAPI document, and `openapi-typescript` generates the
-  browser-side TypeScript types. CI fails when either generated artifact drifts.
+  exports their OpenAPI document, and a deterministic schema generator produces
+  the browser-side TypeScript types. CI fails when either generated artifact
+  drifts.
 
 ## Trust boundaries
 
