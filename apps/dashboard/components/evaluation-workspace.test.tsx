@@ -42,7 +42,7 @@ const report: EvaluationReport = {
   score_breakdown: {
     correctness: 80,
     instruction_adherence: 10,
-    code_quality: 10,
+    execution_signals: 10,
   },
   passed: true,
   summary: "All 3 tests passed.",

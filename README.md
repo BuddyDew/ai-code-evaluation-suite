@@ -49,7 +49,7 @@ omitting transport metadata for readability:
   "score_breakdown": {
     "correctness": 50,
     "instruction_adherence": 10,
-    "code_quality": 10
+    "execution_signals": 10
   },
   "passed": false,
   "summary": "The solution passed 5 of 8 tests.",

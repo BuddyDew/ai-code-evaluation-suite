@@ -18,19 +18,19 @@ def calculate_score(
     if signals.prohibited_behavior_absent:
         instruction_adherence += 4
 
-    code_quality = 0
+    execution_signals = 0
     if signals.syntax_valid:
-        code_quality += 3
+        execution_signals += 3
     if signals.module_imported:
-        code_quality += 3
+        execution_signals += 3
     if signals.within_time_limit:
-        code_quality += 2
+        execution_signals += 2
     if signals.no_runtime_error:
-        code_quality += 2
+        execution_signals += 2
 
     breakdown = ScoreBreakdown(
         correctness=correctness,
         instruction_adherence=instruction_adherence,
-        code_quality=code_quality,
+        execution_signals=execution_signals,
     )
-    return correctness + instruction_adherence + code_quality, breakdown
+    return correctness + instruction_adherence + execution_signals, breakdown

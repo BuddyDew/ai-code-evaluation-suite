@@ -80,6 +80,8 @@ def test_evaluates_submission_with_typed_report(task_loader: TaskLoader) -> None
     payload = response.json()
     assert payload["score"] == 100
     assert payload["passed"] is True
+    assert payload["score_breakdown"]["execution_signals"] == 10
+    assert "code_quality" not in payload["score_breakdown"]
     assert payload["hidden_test_summary"] == {"passed": 4, "failed": 0, "total": 4}
     assert "pal-unicode" not in response.text
 

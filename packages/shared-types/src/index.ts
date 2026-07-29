@@ -52,7 +52,7 @@ export interface EvaluationReport {
   score_breakdown: {
     correctness: number;
     instruction_adherence: number;
-    code_quality: number;
+    execution_signals: number;
   };
   passed: boolean;
   summary: string;
@@ -71,4 +71,3 @@ export interface EvaluationReport {
     severity: "info" | "warning" | "error";
   }>;
 }
-

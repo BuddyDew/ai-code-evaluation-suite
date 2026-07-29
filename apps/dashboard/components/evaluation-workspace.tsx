@@ -83,7 +83,7 @@ function EvaluationReportView({ report }: { report: EvaluationReport }) {
         </div>
         <div>
           <dt>Execution signals</dt>
-          <dd>{report.score_breakdown.code_quality} / 10</dd>
+          <dd>{report.score_breakdown.execution_signals} / 10</dd>
         </div>
       </dl>
 

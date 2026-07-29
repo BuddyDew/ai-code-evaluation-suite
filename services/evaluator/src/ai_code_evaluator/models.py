@@ -104,7 +104,7 @@ class HiddenTestSummary(BaseModel):
 class ScoreBreakdown(BaseModel):
     correctness: int = Field(ge=0, le=80)
     instruction_adherence: int = Field(ge=0, le=10)
-    code_quality: int = Field(ge=0, le=10)
+    execution_signals: int = Field(ge=0, le=10)
 
 
 class FeedbackItem(BaseModel):

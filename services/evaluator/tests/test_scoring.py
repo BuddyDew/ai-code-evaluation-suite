@@ -25,7 +25,7 @@ def test_perfect_submission_scores_100() -> None:
     assert score == 100
     assert breakdown.correctness == 80
     assert breakdown.instruction_adherence == 10
-    assert breakdown.code_quality == 10
+    assert breakdown.execution_signals == 10
 
 
 def test_partial_score_is_deterministic_and_explainable() -> None:
@@ -49,7 +49,7 @@ def test_partial_score_is_deterministic_and_explainable() -> None:
     assert breakdown.model_dump() == {
         "correctness": 40,
         "instruction_adherence": 6,
-        "code_quality": 8,
+        "execution_signals": 8,
     }
     assert score == 54
 
