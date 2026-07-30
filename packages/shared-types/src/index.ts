@@ -1,73 +1,19 @@
-export type Difficulty = "introductory" | "intermediate" | "advanced";
-export type TestStatus = "passed" | "failed" | "error";
+import type { components } from "./generated/api";
 
-export interface TaskSummary {
-  id: string;
-  title: string;
-  summary: string;
-  difficulty: Difficulty;
-  category: string;
-  visible_test_count: number;
-  hidden_test_count: number;
-}
+type Schemas = components["schemas"];
 
-export interface Example {
-  input: string;
-  output: string;
-  explanation: string | null;
-}
+export type Difficulty = Schemas["TaskSummary"]["difficulty"];
+export type TestStatus = Schemas["TestResult"]["status"];
 
-export interface PublicTestCase {
-  id: string;
-  name: string;
-  input: Record<string, unknown>;
-  expected: unknown;
-  expected_exception: string | null;
-}
+export type TaskSummary = Schemas["TaskSummary"];
+export type Example = Schemas["Example"];
+export type PublicTestCase = Schemas["PublicTestCase"];
+export type PublicTask = Schemas["PublicTask"];
+export type EvaluationRequest = Schemas["EvaluationRequest"];
+export type TestResult = Schemas["TestResult"];
+export type ScoreBreakdown = Schemas["ScoreBreakdown"];
+export type HiddenTestSummary = Schemas["HiddenTestSummary"];
+export type FeedbackItem = Schemas["FeedbackItem"];
+export type EvaluationReport = Schemas["EvaluationReport"];
 
-export interface PublicTask extends TaskSummary {
-  instructions: string;
-  function_name: string;
-  signature: string;
-  starter_code: string;
-  time_limit_seconds: number;
-  memory_limit_mb: number;
-  examples: Example[];
-  visible_tests: PublicTestCase[];
-}
-
-export interface TestResult {
-  id: string;
-  name: string;
-  status: TestStatus;
-  runtime_ms: number;
-  message: string | null;
-}
-
-export interface EvaluationReport {
-  evaluation_id: string;
-  task_id: string;
-  status: "completed";
-  score: number;
-  score_breakdown: {
-    correctness: number;
-    instruction_adherence: number;
-    execution_signals: number;
-  };
-  passed: boolean;
-  summary: string;
-  visible_tests: TestResult[];
-  hidden_test_summary: {
-    passed: number;
-    failed: number;
-    total: number;
-  };
-  runtime_ms: number;
-  stdout: string;
-  stderr: string;
-  feedback: Array<{
-    code: string;
-    message: string;
-    severity: "info" | "warning" | "error";
-  }>;
-}
+export type { components, operations, paths } from "./generated/api";

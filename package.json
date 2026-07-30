@@ -7,6 +7,9 @@
     "packages/*"
   ],
   "scripts": {
+    "contracts:types": "openapi-typescript packages/shared-types/openapi.json -o packages/shared-types/src/generated/api.ts --alphabetize",
+    "contracts:generate": "python -m ai_code_evaluator.export_openapi && npm run contracts:types",
+    "contracts:check": "python -m ai_code_evaluator.export_openapi --check && npm run contracts:types && git diff --exit-code -- packages/shared-types/openapi.json packages/shared-types/src/generated/api.ts",
     "dashboard:dev": "npm run dev --workspace @aices/dashboard",
     "dashboard:build": "npm run build --workspace @aices/dashboard",
     "dashboard:lint": "npm run lint --workspace @aices/dashboard",
@@ -14,7 +17,8 @@
     "dashboard:test": "npm run test --workspace @aices/dashboard"
   },
   "devDependencies": {
-    "next": "15.5.22"
+    "next": "15.5.22",
+    "openapi-typescript": "7.13.0"
   },
   "engines": {
     "node": ">=22"

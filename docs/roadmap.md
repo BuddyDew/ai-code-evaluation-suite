@@ -38,13 +38,10 @@ Introduce persistence only when the product supports useful history:
 
 ## Near-term quality work
 
-1. Generate TypeScript clients from the OpenAPI schema to remove manual contract
-   duplication.
-2. Split test cases into fresh processes for stronger state isolation and more
+1. Split test cases into fresh processes for stronger state isolation and more
    precise per-case timeouts.
-3. Add a narrow worker queue so the API never needs direct Docker-daemon access.
-4. Expand benchmark validation with mutation tests against plausible incorrect
+2. Add a narrow worker queue so the API never needs direct Docker-daemon access.
+3. Expand benchmark validation with mutation tests against plausible incorrect
    solutions.
-5. Add keyboard-focused browser integration tests and reviewed dashboard
+4. Add keyboard-focused browser integration tests and reviewed dashboard
    screenshots.
-

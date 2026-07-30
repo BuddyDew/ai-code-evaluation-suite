@@ -63,7 +63,7 @@ class TaskSummary(BaseModel):
     id: str
     title: str
     summary: str
-    difficulty: str
+    difficulty: Literal["introductory", "intermediate", "advanced"]
     category: str
     visible_test_count: int
     hidden_test_count: int

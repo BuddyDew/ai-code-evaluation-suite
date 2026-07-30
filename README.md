@@ -231,7 +231,8 @@ kernel, and hidden-test staging model are important residual risks. Read
 | `GET` | `/api/tasks/{task_id}` | Instructions, starter code, and visible cases |
 | `POST` | `/api/evaluations` | Run a submission and return a report |
 
-FastAPI publishes the exact OpenAPI schema at `/openapi.json`.
+FastAPI publishes the exact OpenAPI schema at `/openapi.json`. The checked-in
+schema and generated TypeScript contracts are verified for drift in CI.
 
 ## Technologies
 

@@ -1,4 +1,9 @@
-import type { EvaluationReport, PublicTask, TaskSummary } from "@aices/shared-types";
+import type {
+  EvaluationReport,
+  EvaluationRequest,
+  PublicTask,
+  TaskSummary,
+} from "@aices/shared-types";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_EVALUATOR_URL ?? "http://localhost:8000";
 
@@ -61,8 +66,12 @@ export function getTask(taskId: string): Promise<PublicTask> {
 }
 
 export function evaluate(taskId: string, sourceCode: string): Promise<EvaluationReport> {
+  const submission: EvaluationRequest = {
+    task_id: taskId,
+    source_code: sourceCode,
+  };
   return request<EvaluationReport>("/api/evaluations", {
     method: "POST",
-    body: JSON.stringify({ task_id: taskId, source_code: sourceCode }),
+    body: JSON.stringify(submission),
   });
 }

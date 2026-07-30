@@ -22,7 +22,7 @@ flowchart LR
 | --- | --- |
 | `apps/dashboard` | Task discovery, source editing, request states, and report rendering |
 | `services/evaluator` | API contracts, task loading, runner orchestration, scoring, and sanitized errors |
-| `packages/shared-types` | Browser-side TypeScript representations of the public API |
+| `packages/shared-types` | OpenAPI document and generated browser-side TypeScript contracts |
 | `benchmarks/python` | Task metadata, visible/hidden case definitions, and separate reference solutions |
 | `docker/runner` | Minimal Python runtime for untrusted submissions |
 | `docs` | Decisions, limitations, roadmap, and developer guidance |
@@ -59,8 +59,9 @@ AST parser; execution occurs only in the child container.
 - Test adapters support direct calls, retry scenarios, and paginated-response
   scenarios. This is smaller and more deterministic than a general test-code
   execution framework.
-- The API and dashboard share a contract conceptually, but code generation is
-  deferred until the schema changes frequently enough to justify it.
+- Pydantic response models are the public contract source of truth. FastAPI
+  exports their OpenAPI document, and `openapi-typescript` generates the
+  browser-side TypeScript types. CI fails when either generated artifact drifts.
 
 ## Trust boundaries
 
@@ -68,4 +69,3 @@ The API, task catalog, harness, and Docker daemon are trusted. Submitted source
 is untrusted. Docker is the execution boundary, but the Docker daemon socket is
 high privilege; only the trusted evaluator container receives it. See
 [security.md](security.md) for protections and remaining risks.
-
