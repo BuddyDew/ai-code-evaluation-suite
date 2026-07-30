@@ -77,6 +77,8 @@ summary needed to diagnose behavior without leaking the benchmark.
 ## What the MVP includes
 
 - Five Python tasks, including API transformation, retries, and pagination.
+- Ten curated incorrect submissions with explicit failure classifications and
+  mutation-style benchmark validation.
 - Typed FastAPI task and evaluation endpoints.
 - Visible test details and hidden-test totals without hidden source exposure.
 - Docker isolation with no network, non-root execution, resource limits,
@@ -212,6 +214,9 @@ The score is 80% functional correctness, 10% instruction adherence, and 10%
 basic execution signals. Every signal is objective and documented; the project
 does not claim that this is a complete code-quality measurement. See
 [evaluation-model.md](docs/evaluation-model.md).
+
+Benchmark quality is validated against plausible incorrect submissions, not
+only reference solutions. See [benchmark-quality.md](docs/benchmark-quality.md).
 
 ## Security model
 

@@ -41,7 +41,5 @@ Introduce persistence only when the product supports useful history:
 1. Split test cases into fresh processes for stronger state isolation and more
    precise per-case timeouts.
 2. Add a narrow worker queue so the API never needs direct Docker-daemon access.
-3. Expand benchmark validation with mutation tests against plausible incorrect
-   solutions.
-4. Add keyboard-focused browser integration tests and reviewed dashboard
+3. Add keyboard-focused browser integration tests and reviewed dashboard
    screenshots.
